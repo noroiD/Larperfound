@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LarperFound — Análise de Compreensão e Uso de IA</title>
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS DE TEMA (CLARO E ESCURO AUTOMÁTICO)
+       ========================================================================== */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --focus-ring: #3b82f6;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-body: #0b1120;
+        --bg-surface: #1e293b;
+        --bg-surface-alt: #0f172a;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-text: #0b1120;
+        --focus-ring: #93c5fd;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #f87171;
+        --danger-bg: #450a0a;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    /* ==========================================================================
+       2. RESET, TIPOGRAFIA E ACESSIBILIDADE (FOCO VISÍVEL)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       3. CABEÇALHO E HERO
+       ========================================================================== */
+    header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .hero {
+      padding: 4rem 0 3rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-body) 100%);
+    }
+
+    .badge-autor {
+      display: inline-block;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       4. SEÇÕES INFORMATIVAS (PROBLEMA, SOLUÇÃO, PÚBLICO-ALVO)
+       ========================================================================== */
+    section.info-section {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 1.65rem;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .section-text {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary);
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       5. FERRAMENTA INTERATIVA (3 ETAPAS)
+       ========================================================================== */
+    #ferramenta {
+      padding: 3.5rem 0;
+    }
+
+    .tool-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-top: 1.5rem;
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .step-pill {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    .step-pill.active {
+      background-color: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .etapa {
+      display: none;
+    }
+
+    .etapa.ativa {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    button,
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert-error {
+      display: none;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      font-weight: 500;
+    }
+
+    .alert-error.visivel {
+      display: block;
+    }
+
+    /* Barras de Métricas (Etapa 2) */
+    .resumo-box {
+      background-color: var(--bg-surface-alt);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin-bottom: 1.75rem;
+    }
+
+    .metricas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .metrica-item {
+      background-color: var(--bg-surface-alt);
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .metrica-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .barra-fundo {
+      width: 100%;
+      height: 10px;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+
+    .barra-preenchimento {
+      height: 100%;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .metrica-justificativa {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .pergunta-card {
+      background-color: var(--bg-surface-alt);
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 1rem;
+    }
+
+    /* Veredito Final (Etapa 3) */
+    .veredito-container {
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .nota-gigante {
+      font-size: 4rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .veredito-titulo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .veredito-texto {
+      max-width: 680px;
+      margin: 0 auto 2rem;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       6. RODAPÉ
+       ========================================================================== */
+    footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    footer strong {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       CABEÇALHO E NAVEGAÇÃO
+       ======================================================================== -->
+  <header>
+    <div class="container nav-bar">
+      <a href="#" class="logo">LarperFound</a>
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="#problema">O problema</a></li>
+          <li><a href="#solucao">A solução</a></li>
+          <li><a href="#publico">Público-alvo</a></li>
+          <li><a href="#ferramenta">Experimente</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         SEÇÃO 1: HERO
+         ====================================================================== -->
+    <section class="hero">
+      <div class="container">
+        <span class="badge-autor">Autor: Davi Silva Santos • RA 189342</span>
+        <h1>LarperFound</h1>
+        <p>
+          Uma ferramenta que vai além do detector de plágio: analisa <strong>COMO</strong> uma pessoa usa
+          Inteligência Artificial e <strong>QUANTO</strong> ela realmente compreende sobre o assunto.
+          O objetivo não é descobrir se alguém usou IA, mas entender o nível de conhecimento por trás desse uso.
+        </p>
+        <a href="#ferramenta" class="btn-link btn-primary">Experimentar agora</a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 2: O PROBLEMA
+         ====================================================================== -->
+    <section id="problema" class="info-section">
+      <div class="container">
+        <h2 class="section-title">O problema</h2>
+        <p class="section-text">
+          Muita gente usa o ChatGPT e outras IAs generativas para desenvolver projetos, escrever códigos e responder
+          perguntas complexas em segundos. No entanto, entregar um resultado bem estruturado não significa que o autor
+          domine os conceitos envolvidos. Esse descompasso entre entrega e aprendizado real cresce aceleradamente com
+          a popularização da IA nas escolas, universidades e empresas.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 3: A SOLUÇÃO
+         ====================================================================== -->
+    <section id="solucao" class="info-section">
+      <div class="container">
+        <h2 class="section-title">A solução</h2>
+        <p class="section-text">
+          O LarperFound utiliza Modelos de Linguagem (LLMs) e Processamento de Linguagem Natural (PLN) para avaliar
+          respostas, projetos e, principalmente, a forma como a pessoa constrói e refina seus prompts. Em seguida,
+          a plataforma gera perguntas de verificação personalizadas sem consulta para medir o domínio real do autor.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 4: PÚBLICO-ALVO
+         ====================================================================== -->
+    <section id="publico" class="info-section">
+      <div class="container">
+        <h2 class="section-title">Público-alvo</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Professores</h3>
+            <p>
+              Avaliam trabalhos apoiados por IA de forma justa, identificando lacunas de aprendizado e orientando
+              melhor os alunos em sala de aula.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Estudantes</h3>
+            <p>
+              Testam se realmente absorveram o conteúdo estudado com auxílio de IA antes de provas, defesas de TCC ou
+              entrevistas técnicas.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Profissionais</h3>
+            <p>
+              Validam a profundidade técnica de entregas e comprovam domínio real sobre soluções desenvolvidas com
+              copilotos de IA no ambiente corporativo.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 5: EXPERIMENTE A FERRAMENTA (3 ETAPAS)
+         ====================================================================== -->
+    <section id="ferramenta">
+      <div class="container">
+        <h2 class="section-title">Experimente a ferramenta</h2>
+        <p class="section-text">Siga as 3 etapas abaixo para avaliar a profundidade técnica e a compreensão real.</p>
+
+        <div class="tool-box">
+          <!-- Indicador visual de progresso -->
+          <div class="step-indicator" aria-live="polite">
+            <span id="pill-1" class="step-pill active">1. Submissão</span>
+            <span id="pill-2" class="step-pill">2. Diagnóstico e Perguntas</span>
+            <span id="pill-3" class="step-pill">3. Veredito</span>
+          </div>
+
+          <!-- Mensagem global de erro -->
+          <div id="mensagem-erro" class="alert-error" role="alert"></div>
+
+          <!-- ================================================================
+               ETAPA 1: ENTRADA DO TRABALHO / PROMPTS
+               ================================================================ -->
+          <div id="etapa-1" class="etapa ativa">
+            <div class="form-group">
+              <label for="input-tema">Tema do trabalho</label>
+              <input
+                type="text"
+                id="input-tema"
+                placeholder="Ex.: Funcionamento de Redes Neurais Artificiais e Backpropagation"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="input-texto">Texto entregue, resposta ou histórico de prompts</label>
+              <textarea
+                id="input-texto"
+                placeholder="Cole aqui o texto final, código ou a sequência de prompts utilizados (mínimo de 40 caracteres)..."
+              ></textarea>
+            </div>
+
+            <div class="btn-group">
+              <button type="button" id="btn-analisar" class="btn-primary">Analisar</button>
+              <button type="button" id="btn-exemplo" class="btn-secondary">Preencher exemplo</button>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               ETAPA 2: MÉTRICAS E PERGUNTAS DE VERIFICAÇÃO
+               ================================================================ -->
+          <div id="etapa-2" class="etapa">
+            <div class="resumo-box">
+              <strong>Resumo da análise inicial:</strong>
+              <p id="texto-resumo" style="margin-top: 0.35rem;"></p>
+            </div>
+
+            <div id="container-metricas" class="metricas-grid"></div>
+
+            <h3 style="margin-bottom: 0.5rem;">Perguntas de verificação (responda sem consultar o texto)</h3>
+            <p class="section-text" style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+              Responda com suas próprias palavras para comprovar sua compreensão sobre o material enviado.
+            </p>
+
+            <div id="container-perguntas"></div>
+
+            <div class="btn-group">
+              <button type="button" id="btn-verificar" class="btn-primary">Enviar respostas</button>
+            </div>
+          </div>
+
+          <!-- ================================================================
+               ETAPA 3: VEREDITO DE COMPREENSÃO REAL
+               ================================================================ -->
+          <div id="etapa-3" class="etapa">
+            <div class="veredito-container">
+              <p style="font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                Índice de Compreensão Real
+              </p>
+              <div id="nota-final" class="nota-gigante">0</div>
+              <h3 id="titulo-veredito" class="veredito-titulo"></h3>
+              <p id="justificativa-veredito" class="veredito-texto"></p>
+
+              <button type="button" id="btn-reiniciar" class="btn-primary">Nova análise</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       SEÇÃO 6: RODAPÉ
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <p>
+        <strong>Aviso importante:</strong> Este sistema é um protótipo acadêmico desenvolvido por Davi Silva Santos (RA 189342).
+        Os resultados apresentados são um <strong>indicador pedagógico</strong> de apoio à avaliação, e não constituem prova definitiva.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT — LÓGICA DA APLICAÇÃO E COMUNICAÇÃO COM A IA
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. ESTADO GLOBAL DA APLICAÇÃO
+    // ------------------------------------------------------------------------
+    const estado = {
+      tema: "",
+      textoOriginal: "",
+      perguntasGeradas: []
+    };
+
+    // ------------------------------------------------------------------------
+    // 2. REFERÊNCIAS AOS ELEMENTOS DO DOM
+    // ------------------------------------------------------------------------
+    const elErro = document.getElementById("mensagem-erro");
+    const etapas = {
+      1: document.getElementById("etapa-1"),
+      2: document.getElementById("etapa-2"),
+      3: document.getElementById("etapa-3")
+    };
+    const pills = {
+      1: document.getElementById("pill-1"),
+      2: document.getElementById("pill-2"),
+      3: document.getElementById("pill-3")
+    };
+
+    const inputTema = document.getElementById("input-tema");
+    const inputTexto = document.getElementById("input-texto");
+    const btnAnalisar = document.getElementById("btn-analisar");
+    const btnExemplo = document.getElementById("btn-exemplo");
+    const btnVerificar = document.getElementById("btn-verificar");
+    const btnReiniciar = document.getElementById("btn-reiniciar");
+
+    // ------------------------------------------------------------------------
+    // 3. FUNÇÕES AUXILIARES DE INTERFACE E SEGURANÇA
+    // ------------------------------------------------------------------------
+    function mostrarErro(mensagem) {
+      elErro.textContent = mensagem;
+      elErro.classList.add("visivel");
+      elErro.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function limparErro() {
+      elErro.textContent = "";
+      elErro.classList.remove("visivel");
+    }
+
+    function irParaEtapa(numero) {
+      limparErro();
+      [1, 2, 3].forEach((n) => {
+        etapas[n].classList.toggle("ativa", n === numero);
+        pills[n].classList.toggle("active", n === numero);
+      });
+    }
+
+    function obterCorNota(nota) {
+      if (nota >= 70) return "var(--success)";
+      if (nota >= 40) return "var(--warning)";
+      return "var(--danger)";
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. COMUNICAÇÃO COM O ENDPOINT /api/analisar (SOMENTE JSON)
+    // ------------------------------------------------------------------------
+    async function chamarIA(prompt) {
+      const instrucaoEstrita =
+        prompt +
+        "\n\nIMPORTANTE: Responda EXCLUSIVAMENTE com um objeto JSON válido, sem markdown, sem blocos ```json e sem texto adicional antes ou depois.";
+
+      const resposta = await fetch("/api/analisar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt: instrucaoEstrita })
+      });
+
+      if (!resposta.ok) {
+        throw new Error(`Erro na comunicação com o servidor (Status ${resposta.status}).`);
+      }
+
+      const dadosBrutos = await resposta.json();
+
+      // Caso o backend devolva o JSON já parseado ou dentro de uma propriedade de texto
+      if (typeof dadosBrutos === "string") {
+        return JSON.parse(dadosBrutos);
+      }
+      if (dadosBrutos && typeof dadosBrutos.resposta === "string") {
+        return JSON.parse(dadosBrutos.resposta);
+      }
+      return dadosBrutos;
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. PREENCHIMENTO DE EXEMPLO PARA DEMONSTRAÇÃO
+    // ------------------------------------------------------------------------
+    btnExemplo.addEventListener("click", () => {
+      limparErro();
+      inputTema.value = "Redes Neurais Artificiais e o Algoritmo de Backpropagation";
+      inputTexto.value =
+        "Prompt 1: Explique como funciona uma rede neural artificial simples.\n" +
+        "Prompt 2: Agora detalhe o papel da função de ativação ReLU e como o algoritmo de backpropagation ajusta os pesos usando gradiente descendente.\n\n" +
+        "Texto entregue: Uma Rede Neural Artificial (RNA) é composta por camadas de neurônios (entrada, ocultas e saída) conectados por pesos sinápticos. " +
+        "Durante o forward pass, cada neurônio calcula a soma ponderada das entradas somada a um viés (bias) e aplica uma função de ativação não linear, como a ReLU, " +
+        "permitindo que a rede aprenda padrões complexos. O treinamento ocorre por meio do backpropagation, que calcula o gradiente da função de perda em relação a cada peso " +
+        "aplicando a regra da cadeia de trás para frente, atualizando os parâmetros via gradiente descendente para minimizar o erro.";
+    });
+
+    // ------------------------------------------------------------------------
+    // 6. EXECUÇÃO DA ETAPA 1 -> ETAPA 2
+    // ------------------------------------------------------------------------
+    btnAnalisar.addEventListener("click", async () => {
+      limparErro();
+
+      const tema = inputTema.value.trim();
+      const texto = inputTexto.value.trim();
+
+      if (!tema) {
+        mostrarErro("Por favor, preencha o campo 'Tema do trabalho'.");
+        inputTema.focus();
+        return;
+      }
+
+      if (texto.length < 40) {
+        mostrarErro("O texto ou histórico de prompts deve ter pelo menos 40 caracteres.");
+        inputTexto.focus();
+        return;
+      }
+
+      estado.tema = tema;
+      estado.textoOriginal = texto;
+
+      const textoOriginalBotao = btnAnalisar.textContent;
+      btnAnalisar.disabled = true;
+      btnAnalisar.textContent = "Analisando...";
+
+      const promptEtapa1 = `
+Você é um avaliador pedagógico especialista em análise de uso de Inteligência Artificial e compreensão conceitual.
+Analise o material abaixo sobre o tema "${tema}":
+"""
+${texto}
+"""
+
+Retorne um JSON exatamente com a seguinte estrutura:
+{
+  "criterios": [
+    { "nome": "Qualidade dos prompts", "nota": 0, "justificativa": "Justificativa curta em 1 frase." },
+    { "nome": "Profundidade técnica", "nota": 0, "justificativa": "Justificativa curta em 1 frase." },
+    { "nome": "Originalidade e voz própria", "nota": 0, "justificativa": "Justificativa curta em 1 frase." },
+    { "nome": "Coerência interna", "nota": 0, "justificativa": "Justificativa curta em 1 frase." }
+  ],
+  "resumo": "Resumo objetivo da análise em exatamente 2 frases.",
+  "perguntas": [
+    "Pergunta 1 para testar se o autor realmente entende um conceito-chave do texto.",
+    "Pergunta 2 pedindo aplicação prática ou justificativa de uma escolha técnica citada.",
+    "Pergunta 3 explorando uma consequência ou limitação do que foi apresentado."
+  ]
+}
+As notas devem ser números inteiros de 0 a 100.`;
+
+      try {
+        const resultado = await chamarIA(promptEtapa1);
+
+        if (!resultado || !Array.isArray(resultado.criterios) || !Array.isArray(resultado.perguntas)) {
+          throw new Error("A resposta da IA não seguiu o formato JSON esperado.");
+        }
+
+        estado.perguntasGeradas = resultado.perguntas.slice(0, 3);
+        renderizarEtapa2(resultado);
+        irParaEtapa(2);
+      } catch (erro) {
+        mostrarErro("Não foi possível concluir a análise: " + erro.message);
+      } finally {
+        btnAnalisar.disabled = false;
+        btnAnalisar.textContent = textoOriginalBotao;
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // 7. RENDERIZAÇÃO SEGURA DA ETAPA 2 (USANDO APENAS textContent)
+    // ------------------------------------------------------------------------
+    function renderizarEtapa2(dados) {
+      const elResumo = document.getElementById("texto-resumo");
+      const containerMetricas = document.getElementById("container-metricas");
+      const containerPerguntas = document.getElementById("container-perguntas");
+
+      elResumo.textContent = dados.resumo || "Resumo indisponível.";
+
+      // Limpa contêineres anteriores
+      while (containerMetricas.firstChild) {
+        containerMetricas.removeChild(containerMetricas.firstChild);
+      }
+      while (containerPerguntas.firstChild) {
+        containerPerguntas.removeChild(containerPerguntas.firstChild);
+      }
+
+      // Renderiza os 4 critérios com barras coloridas
+      dados.criterios.forEach((item) => {
+        const nota = Math.max(0, Math.min(100, Number(item.nota) || 0));
+
+        const card = document.createElement("div");
+        card.className = "metrica-item";
+
+        const header = document.createElement("div");
+        header.className = "metrica-header";
+
+        const spanNome = document.createElement("span");
+        spanNome.textContent = item.nome;
+
+        const spanNota = document.createElement("span");
+        spanNota.textContent = `${nota}/100`;
+        spanNota.style.color = obterCorNota(nota);
+
+        header.appendChild(spanNome);
+        header.appendChild(spanNota);
+
+        const barraFundo = document.createElement("div");
+        barraFundo.className = "barra-fundo";
+
+        const barraPreenchimento = document.createElement("div");
+        barraPreenchimento.className = "barra-preenchimento";
+        barraPreenchimento.style.width = `${nota}%`;
+        barraPreenchimento.style.backgroundColor = obterCorNota(nota);
+
+        barraFundo.appendChild(barraPreenchimento);
+
+        const pJustificativa = document.createElement("p");
+        pJustificativa.className = "metrica-justificativa";
+        pJustificativa.textContent = item.justificativa;
+
+        card.appendChild(header);
+        card.appendChild(barraFundo);
+        card.appendChild(pJustificativa);
+        containerMetricas.appendChild(card);
+      });
+
+      // Renderiza as 3 perguntas com campos de resposta
+      estado.perguntasGeradas.forEach((pergunta, indice) => {
+        const cardPergunta = document.createElement("div");
+        cardPergunta.className = "pergunta-card";
+
+        const label = document.createElement("label");
+        label.setAttribute("for", `resposta-pergunta-${indice}`);
+        label.textContent = `${indice + 1}. ${pergunta}`;
+
+        const inputResposta = document.createElement("textarea");
+        inputResposta.id = `resposta-pergunta-${indice}`;
+        inputResposta.style.minHeight = "80px";
+        inputResposta.placeholder = "Escreva sua resposta aqui sem consultar o texto original...";
+
+        cardPergunta.appendChild(label);
+        cardPergunta.appendChild(inputResposta);
+        containerPerguntas.appendChild(cardPergunta);
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 8. EXECUÇÃO DA ETAPA 2 -> ETAPA 3 (VERIFICAÇÃO FINAL)
+    // ------------------------------------------------------------------------
+    btnVerificar.addEventListener("click", async () => {
+      limparErro();
+
+      const respostasUsuario = [];
+      for (let i = 0; i < estado.perguntasGeradas.length; i++) {
+        const campo = document.getElementById(`resposta-pergunta-${i}`);
+        const valor = campo ? campo.value.trim() : "";
+        if (!valor) {
+          mostrarErro(`Por favor, responda à pergunta ${i + 1} antes de enviar.`);
+          if (campo) campo.focus();
+          return;
+        }
+        respostasUsuario.push({
+          pergunta: estado.perguntasGeradas[i],
+          resposta: valor
+        });
+      }
+
+      const textoOriginalBotao = btnVerificar.textContent;
+      btnVerificar.disabled = true;
+      btnVerificar.textContent = "Analisando...";
+
+      const promptEtapa2 = `
+Compare o trabalho original enviado pelo estudante/profissional com as respostas dadas sem consulta às perguntas de verificação.
+
+Tema: "${estado.tema}"
+Trabalho original:
+"""
+${estado.textoOriginal}
+"""
+
+Respostas de verificação do usuário:
+${respostasUsuario.map((r, idx) => `${idx + 1}. Pergunta: ${r.pergunta}\nResposta: ${r.resposta}`).join("\n\n")}
+
+Avalie o nível de compreensão real do autor sobre o próprio trabalho e retorne um JSON exatamente neste formato:
+{
+  "notaCompreensao": 0,
+  "tituloVeredito": "Título curto do veredito (ex: Domínio Sólido e Consistente, Compreensão Parcial, Uso Superficial de IA)",
+  "justificativa": "Exatamente 3 frases: as duas primeiras justificando a nota com base na coerência entre o texto e as respostas, e a terceira trazendo uma sugestão construtiva de estudo ou aprofundamento."
+}
+A notaCompreensao deve ser um número inteiro de 0 a 100.`;
+
+      try {
+        const veredito = await chamarIA(promptEtapa2);
+
+        if (typeof veredito.notaCompreensao === "undefined" || !veredito.tituloVeredito || !veredito.justificativa) {
+          throw new Error("A IA não retornou todos os campos do veredito.");
+        }
+
+        const notaFinal = Math.max(0, Math.min(100, Number(veredito.notaCompreensao) || 0));
+        const elNota = document.getElementById("nota-final");
+        const elTitulo = document.getElementById("titulo-veredito");
+        const elJustificativa = document.getElementById("justificativa-veredito");
+
+        elNota.textContent = `${notaFinal}/100`;
+        elNota.style.color = obterCorNota(notaFinal);
+        elTitulo.textContent = veredito.tituloVeredito;
+        elJustificativa.textContent = veredito.justificativa;
+
+        irParaEtapa(3);
+      } catch (erro) {
+        mostrarErro("Erro ao avaliar suas respostas: " + erro.message);
+      } finally {
+        btnVerificar.disabled = false;
+        btnVerificar.textContent = textoOriginalBotao;
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // 9. REINICIAR FLUXO PARA NOVA ANÁLISE
+    // ------------------------------------------------------------------------
+    btnReiniciar.addEventListener("click", () => {
+      estado.tema = "";
+      estado.textoOriginal = "";
+      estado.perguntasGeradas = [];
+      inputTema.value = "";
+      inputTexto.value = "";
+      irParaEtapa(1);
+      inputTema.focus();
+    });
+  </script>
+</body>
+</html>
